@@ -440,13 +440,14 @@ class HydraEntryPoint():
         return self.entrypoint.generate()
 
     def get(self) -> Dict[str, str]:
-        """Create the EntryPoint object to be returnd for the get function."""
         object_ = {
             "@context": "{}{}/contexts/EntryPoint.jsonld".format(self.url, self.api),
             "@id": "{}{}".format(self.url, self.api),
             "@type": "EntryPoint",
 
         }
+
+        return object_
         for item in self.entrypoint.supportedProperty:
             uri = item.id_
             if item.generate() in self.collections:
@@ -469,8 +470,7 @@ class HydraEntryPoint():
             else:
                 object_[item.name] = uri.replace(
                     "{}EntryPoint".format(DocUrl.doc_url), "{}{}".format(self.url, self.api))
-
-        return object_
+        """Create the EntryPoint object to be returnd for the get function."""
 
 
 class EntryPointCollection():
