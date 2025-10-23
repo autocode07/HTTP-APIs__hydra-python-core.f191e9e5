@@ -560,30 +560,6 @@ class EntryPointClass():
 class EntryPointOp():
     """supportedOperation for EntryPoint."""
 
-    def __init__(self,
-                 id_: str,
-                 method: str,
-                 desc: str,
-                 expects: Optional[str],
-                 returns: Optional[str],
-                 expects_header: List[str] = [],
-                 returns_header: List[str] = [],
-                 possible_status: List[Union['HydraStatus', 'HydraError']]=[],
-                 type_: Optional[str] = None,
-                 label: str = "",
-                 ) -> None:
-        """Create method."""
-        self.id_ = id_
-        self.method = method
-        self.desc = desc
-        self.expects = expects
-        self.returns = returns
-        self.expects_header = expects_header
-        self.returns_header = returns_header
-        self.possible_status = possible_status
-        self.label = label
-        self.type_ = type_
-
     def get_type(self, method: str) -> str:
         """Return @type for op based on method type."""
         if method == "POST":
