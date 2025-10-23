@@ -713,8 +713,7 @@ class HydraLink():
         self.domain = domain
         self.supportedOperation = list()  # type: List
 
-    def add_supported_op(
-            self, op: Union['EntryPointOp', 'HydraClassOp']) -> None:
+    def add_supported_op(self, op: Union['EntryPointOp', 'HydraClassOp']) ->None:
         """Add a new supportedOperation.
 
         Raises:
