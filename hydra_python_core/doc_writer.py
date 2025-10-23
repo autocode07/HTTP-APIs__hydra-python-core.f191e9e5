@@ -265,81 +265,86 @@ class HydraClassOp():
         return op
 
 
-class HydraCollection():
+class HydraCollection:
     """Class for Hydra Collection."""
 
-    def __init__(
-            self,
-            collection_name: str = None,
-            collection_path: str = None,
-            collection_description: str = None,
-            manages: Union[Dict[str, Any], List]=None,
-            get: bool = True, post: bool = True, put: bool = True, delete: bool = True) -> None:
+    def __init__(self, collection_name: str=None, collection_path: str=None,
+        collection_description: str=None, manages: Union[Dict[str, Any],
+        List]=None, get: bool=True, post: bool=True, put: bool=True, delete:
+        bool=True) ->None:
         """Generate Collection for related resources."""
-        self.collection_id = "{}{}".format(DocUrl.doc_url, quote(collection_name, safe=''))
         self.name = collection_name
-        self.collection_description = collection_description
-        self.path = collection_path if collection_path else self.name
-        self.supportedOperation = list()  # type: List
-        self.supportedProperty = [HydraClassProp(
-            "http://www.w3.org/ns/hydra/core#member",
-            "members",
-            True,
-            True,
-            False,
-            "The members of {}".format(collection_name))]
-        self.manages = manages
-
+        self.path = collection_path if collection_path else collection_name
+        self.desc = collection_description
+        self.manages = manages if manages else {}
+        self.collection_id = "{}{}".format(DocUrl.doc_url, self.name) if self.name else ""
+        self.supportedOperation = []
+        
+        # Add supported operations based on parameters
         if get:
             get_op = HydraCollectionOp(
-                "_:{}_retrieve".format(self.name),
-                "http://schema.org/FindAction",
-                "GET", "Retrieves all the members of {}".format(self.name),
-                None, self.manages['object'], [], [], [])
+                id_="{}{}".format(DocUrl.doc_url, "get{}".format(self.name) if self.name else "get"),
+                type_="http://schema.org/FindAction",
+                method="GET",
+                desc="Retrieves all {} instances".format(self.name) if self.name else "Retrieves all instances",
+                expects=None,
+                returns="hydra:Collection"
+            )
             self.supportedOperation.append(get_op)
-
-        if put:
-            put_op = HydraCollectionOp(
-                "_:{}_create".format(self.name), "http://schema.org/AddAction",
-                "PUT", "Create new member in {}".format(self.name),
-                self.manages['object'], self.manages['object'], [], [],
-                [HydraStatus(code=201, desc="A new member in {} created".format(self.name))]
-                )
-            self.supportedOperation.append(put_op)
+            
         if post:
             post_op = HydraCollectionOp(
-                "_:{}_update".format(self.name),
-                "http://schema.org/UpdateAction",
-                "POST", "Update member of  {} ".format(self.name),
-                self.manages['object'], self.manages['object'], [], [],
-                [HydraStatus(code=200, desc="If the entity was updated"
-                                            "from {}.".format(self.name))]
-                )
+                id_="{}{}".format(DocUrl.doc_url, "create{}".format(self.name) if self.name else "create"),
+                type_="http://schema.org/AddAction", 
+                method="POST",
+                desc="Create new {} instance".format(self.name) if self.name else "Create new instance",
+                expects="{}{}".format(DocUrl.doc_url, self.name) if self.name else None,
+                returns="{}{}".format(DocUrl.doc_url, self.name) if self.name else None
+            )
             self.supportedOperation.append(post_op)
-
+            
+        if put:
+            put_op = HydraCollectionOp(
+                id_="{}{}".format(DocUrl.doc_url, "update{}".format(self.name) if self.name else "update"),
+                type_="http://schema.org/UpdateAction",
+                method="PUT", 
+                desc="Update {} instance".format(self.name) if self.name else "Update instance",
+                expects="{}{}".format(DocUrl.doc_url, self.name) if self.name else None,
+                returns="{}{}".format(DocUrl.doc_url, self.name) if self.name else None
+            )
+            self.supportedOperation.append(put_op)
+            
         if delete:
             delete_op = HydraCollectionOp(
-                "_:{}_delete".format(self.name),
-                "http://schema.org/DeleteAction",
-                "DELETE", "Delete member of {} ".format(self.name),
-                self.manages['object'], self.manages['object'], [], [],
-                [HydraStatus(code=200, desc="If entity was deleted"
-                                            "successfully from {}.".format(self.name))]
-                )
+                id_="{}{}".format(DocUrl.doc_url, "delete{}".format(self.name) if self.name else "delete"),
+                type_="http://schema.org/DeleteAction",
+                method="DELETE",
+                desc="Delete {} instance".format(self.name) if self.name else "Delete instance", 
+                expects=None,
+                returns=None
+            )
             self.supportedOperation.append(delete_op)
 
-    def generate(self) -> Dict[str, Any]:
+    def generate(self) ->Dict[str, Any]:
         """Get as a python dict."""
-
         collection = {
             "@id": self.collection_id,
-            "@type": "Collection",
-            "subClassOf": "http://www.w3.org/ns/hydra/core#Collection",
+            "@type": "hydra:Class",
             "title": self.name,
-            "description": self.collection_description,
-            "supportedOperation": [x.generate() for x in self.supportedOperation],
-            "supportedProperty": [x.generate() for x in self.supportedProperty],
-            "manages": self.manages
+            "description": self.desc,
+            "subClassOf": "http://www.w3.org/ns/hydra/core#Collection",
+            "supportedProperty": [
+                {
+                    "@type": "SupportedProperty",
+                    "property": "http://www.w3.org/ns/hydra/core#member",
+                    "title": "members",
+                    "description": "The members of this collection",
+                    "required": False,
+                    "readable": True,
+                    "writeable": False
+                }
+            ],
+            "supportedOperation": [op.generate() for op in self.supportedOperation]
         }
         return collection
 
