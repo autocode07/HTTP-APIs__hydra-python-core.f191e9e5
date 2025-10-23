@@ -694,10 +694,9 @@ class HydraError(HydraStatus):
         """Create method"""
         super().__init__(code, id_, title, desc)
 
-    def generate(self) -> Dict[str, Any]:
+    def generate(self) ->Dict[str, Any]:
         """Get error response body"""
-        error = HydraStatus.generate(self, status_type="Error")
-        return error
+        return super().generate("Error")
 
 
 class HydraLink():
