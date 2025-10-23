@@ -834,7 +834,6 @@ class Context():
             }
 
     def createContext(self, object_: Dict[str, Any]) -> None:
-        """Create the context for the given object."""
         if isinstance(object_, HydraClass):
             self.add(object_.title, object_.id)
             for prop in object_.supportedProperty:
@@ -842,6 +841,7 @@ class Context():
         if isinstance(object_, HydraCollection):
             self.add(object_.name, "{}:{}".format(DocUrl.doc_url, object_.name))
             self.add(object_.class_.title, object_.class_.id)
+        """Create the context for the given object."""
 
     def generate(self) -> Dict[str, Any]:
         """Get as a python dict."""
