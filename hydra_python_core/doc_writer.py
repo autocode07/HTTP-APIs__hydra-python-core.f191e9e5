@@ -742,6 +742,14 @@ class HydraLink():
 class Context():
     """Class for JSON-LD context."""
 
+    def add(self, key: str, value: Union[Dict[str, str], str]) -> None:
+        """Add entry to context."""
+        self.context[key] = value
+
+    def generate(self) -> Dict[str, Any]:
+        """Get as a python dict."""
+        return self.context
+
     def __init__(self,
                  address: str,
                  class_: Optional[HydraClass] = None,
@@ -842,14 +850,6 @@ class Context():
         if isinstance(object_, HydraCollection):
             self.add(object_.name, "{}:{}".format(DocUrl.doc_url, object_.name))
             self.add(object_.class_.title, object_.class_.id)
-
-    def generate(self) -> Dict[str, Any]:
-        """Get as a python dict."""
-        return self.context
-
-    def add(self, key: str, value: Union[Dict[str, str], str]) -> None:
-        """Add entry to context."""
-        self.context[key] = value
 
 
 class DocUrl:
