@@ -385,28 +385,16 @@ class HydraCollectionOp(HydraClassOp):
         return object_
 
 
-class HydraEntryPoint():
+class HydraEntryPoint:
     """Template for a new entrypoint."""
 
-    def __init__(self, base_url: str, entrypoint: str) -> None:
+    def __init__(self, base_url: str, entrypoint: str) ->None:
         """Initialize the Entrypoint."""
-        self.url = base_url
-        self.api = entrypoint
-        class_id = "{}#EntryPoint".format(urljoin(self.url, self.api))
-        self.entrypoint = HydraClass("EntryPoint", "The main entry point or homepage of the API.",
-                                     _id=class_id)
-        self.entrypoint.add_supported_op(EntryPointOp(
-            "_:entry_point".format(base_url), "GET", "The APIs main entry point.", None, None,
-            type_="{}/{}#EntryPoint".format(base_url, entrypoint)))
-        self.context = Context(
-            "{}{}".format(
-                base_url,
-                entrypoint),
-            entrypoint=self)
+        self.base_url = base_url
+        self.entrypoint = entrypoint
+        self.supportedProperty = []  # type: List[Union[EntryPointClass, EntryPointCollection]]
 
-        self.collections = list()
-
-    def add_Class(self, class_: HydraClass) -> None:
+    def add_Class(self, class_: HydraClass) ->None:
         """Add supportedProperty to the EntryPoint.
 
         Raises:
@@ -415,12 +403,10 @@ class HydraEntryPoint():
         """
         if not isinstance(class_, HydraClass):
             raise TypeError("Type is not <HydraClass>")
-        entrypoint_class = EntryPointClass(class_)
-        self.entrypoint.add_supported_prop(entrypoint_class)
-        self.context.add(entrypoint_class.name, {
-            "@id": entrypoint_class.id_, "@type": "@id"})
+        entry_class = EntryPointClass(class_)
+        self.supportedProperty.append(entry_class)
 
-    def add_Collection(self, collection: HydraCollection) -> None:
+    def add_Collection(self, collection: HydraCollection) ->None:
         """Add supportedProperty to the EntryPoint.
 
         Raises:
@@ -429,48 +415,30 @@ class HydraEntryPoint():
         """
         if not isinstance(collection, HydraCollection):
             raise TypeError("Type is not <HydraCollection>")
-        entrypoint_collection = EntryPointCollection(collection)
-        self.collections.append(entrypoint_collection.generate())
-        self.entrypoint.add_supported_prop(entrypoint_collection)
-        self.context.add(entrypoint_collection.name, {
-            "@id": entrypoint_collection.id_, "@type": "@id"})
+        entry_collection = EntryPointCollection(collection)
+        self.supportedProperty.append(entry_collection)
 
-    def generate(self) -> Dict[str, Any]:
+    def generate(self) ->Dict[str, Any]:
         """Get as a Python dict."""
-        return self.entrypoint.generate()
-
-    def get(self) -> Dict[str, str]:
-        """Create the EntryPoint object to be returnd for the get function."""
-        object_ = {
-            "@context": "{}{}/contexts/EntryPoint.jsonld".format(self.url, self.api),
-            "@id": "{}{}".format(self.url, self.api),
-            "@type": "EntryPoint",
-
+        entrypoint = {
+            "@id": "{}EntryPoint".format(DocUrl.doc_url),
+            "@type": "hydra:Class",
+            "title": "EntryPoint",
+            "description": "The main entry point or homepage of the API.",
+            "supportedProperty": [prop.generate() for prop in self.supportedProperty],
+            "supportedOperation": []
         }
-        for item in self.entrypoint.supportedProperty:
-            uri = item.id_
-            if item.generate() in self.collections:
-                collection_returned = item.generate()
-                collection_id = uri.replace(
-                    "{}EntryPoint".format(DocUrl.doc_url), "{}{}".format(self.url, self.api))
-                collection_to_append = {
-                    "@id": collection_id,
-                    'title': collection_returned['hydra:title'],
-                    '@type': "Collection",
-                    "supportedOperation": collection_returned['property']['supportedOperation'],
-                    "manages": collection_returned['property']['manages']
-                }
-                if "collections" in object_:
-                    object_['collections'].append(collection_to_append)
-                else:
-                    object_['collections'] = []
-                    object_['collections'].append(collection_to_append)
+        return entrypoint
 
-            else:
-                object_[item.name] = uri.replace(
-                    "{}EntryPoint".format(DocUrl.doc_url), "{}{}".format(self.url, self.api))
-
-        return object_
+    def get(self) ->Dict[str, str]:
+        """Create the EntryPoint object to be returnd for the get function."""
+        entrypoint_obj = {}  # type: Dict[str, str]
+        for prop in self.supportedProperty:
+            if isinstance(prop, EntryPointClass):
+                entrypoint_obj[prop.name.lower()] = urljoin(self.base_url, prop.name)
+            elif isinstance(prop, EntryPointCollection):
+                entrypoint_obj[prop.name.lower()] = urljoin(self.base_url, prop.name)
+        return entrypoint_obj
 
 
 class EntryPointCollection():
