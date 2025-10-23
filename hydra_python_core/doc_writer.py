@@ -206,9 +206,9 @@ class HydraClassProp():
             "writeable": self.write
         }
         if isinstance(self.prop, HydraLink):
-            prop["property"] = self.prop.generate()
-        else:
             prop["property"] = self.prop
+        else:
+            prop["property"] = self.prop.generate()
         if len(self.desc) > 0:
             prop["description"] = self.desc
         if "range" in self.kwargs:
