@@ -700,11 +700,11 @@ class HydraError(HydraStatus):
         return error
 
 
-class HydraLink():
+class HydraLink:
     """Template for a link property."""
-    def __init__(
-            self, id_: str, title: str = "",
-            desc: str = "", domain: str = "", range_: str = "") -> None:
+
+    def __init__(self, id_: str, title: str='', desc: str='', domain: str=
+        '', range_: str='') ->None:
         """Initialize the Hydra_Link."""
         self.id_ = id_ if "http" in id_ else "{}{}".format(DocUrl.doc_url, id_)
         self.range = range_
@@ -713,8 +713,8 @@ class HydraLink():
         self.domain = domain
         self.supportedOperation = list()  # type: List
 
-    def add_supported_op(
-            self, op: Union['EntryPointOp', 'HydraClassOp']) -> None:
+    def add_supported_op(self, op: Union['EntryPointOp', 'HydraClassOp']
+        ) ->None:
         """Add a new supportedOperation.
 
         Raises:
@@ -725,7 +725,7 @@ class HydraLink():
             raise TypeError("Type is not <HydraClassOp>")
         self.supportedOperation.append(op)
 
-    def generate(self) -> Dict[str, Any]:
+    def generate(self) ->Dict[str, Any]:
         """Get the Hydra link as a python dict."""
         link = {
             "@id": self.id_,
