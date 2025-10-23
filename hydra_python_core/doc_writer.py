@@ -65,14 +65,28 @@ class HydraDoc:
             raise TypeError("Type is not <HydraStatus>")
         self.possible_status.append(status)
 
-    def add_baseCollection(self) -> None:
+    def add_baseCollection(self) ->None:
         """Add Collection class to the API Doc."""
-        collection = HydraClass(
-            _id="http://www.w3.org/ns/hydra/core#Collection", title="Collection", desc=None)
-        member = HydraClassProp(
-            "http://www.w3.org/ns/hydra/core#member", "members", False, False, None)
-        collection.add_supported_prop(member)
-        self.other_classes.append(collection)
+        base_collection = HydraClass(
+            title="Collection",
+            desc="A collection of items",
+            endpoint=False,
+            sub_classof="http://www.w3.org/ns/hydra/core#Collection",
+            _id="http://www.w3.org/ns/hydra/core#Collection"
+        )
+    
+        # Add the hydra:member property
+        member_prop = HydraClassProp(
+            prop="http://www.w3.org/ns/hydra/core#member",
+            title="members",
+            read=True,
+            write=True,
+            required=False,
+            desc="The members of the collection"
+        )
+        base_collection.add_supported_prop(member_prop)
+    
+        self.other_classes.append(base_collection)
 
     def add_baseResource(self) -> None:
         """Add Resource class to the API Doc."""
