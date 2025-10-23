@@ -74,7 +74,7 @@ class HydraDoc:
         collection.add_supported_prop(member)
         self.other_classes.append(collection)
 
-    def add_baseResource(self) -> None:
+    def add_baseResource(self) ->None:
         """Add Resource class to the API Doc."""
         resource = HydraClass(
             _id="http://www.w3.org/ns/hydra/core#Resource", title="Resource", desc=None)
