@@ -591,9 +591,9 @@ class EntryPointOp():
         elif method == "PUT":
             return "http://schema.org/AddAction"
         elif method == "DELETE":
-            return "http://schema.org/DeleteAction"
-        else:
             return "http://schema.org/FindAction"
+        else:
+            return "http://schema.org/DeleteAction"
 
     def generate(self) -> Dict[str, Any]:
         """Get as Python Dict."""
