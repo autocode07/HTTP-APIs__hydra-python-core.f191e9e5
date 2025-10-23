@@ -560,6 +560,17 @@ class EntryPointClass():
 class EntryPointOp():
     """supportedOperation for EntryPoint."""
 
+    def get_type(self, method: str) -> str:
+        """Return @type for op based on method type."""
+        if method == "POST":
+            return "http://schema.org/UpdateAction"
+        elif method == "PUT":
+            return "http://schema.org/AddAction"
+        elif method == "DELETE":
+            return "http://schema.org/DeleteAction"
+        else:
+            return "http://schema.org/FindAction"
+
     def __init__(self,
                  id_: str,
                  method: str,
@@ -583,17 +594,6 @@ class EntryPointOp():
         self.possible_status = possible_status
         self.label = label
         self.type_ = type_
-
-    def get_type(self, method: str) -> str:
-        """Return @type for op based on method type."""
-        if method == "POST":
-            return "http://schema.org/UpdateAction"
-        elif method == "PUT":
-            return "http://schema.org/AddAction"
-        elif method == "DELETE":
-            return "http://schema.org/DeleteAction"
-        else:
-            return "http://schema.org/FindAction"
 
     def generate(self) -> Dict[str, Any]:
         """Get as Python Dict."""
